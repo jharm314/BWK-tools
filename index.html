@@ -204,14 +204,45 @@
     flex-shrink: 0;
   }
 
-  .confirm-btn {
+  .custom-match-wrap {
+    margin-top: 8px;
+    padding: 10px 12px;
+    background: #1a1a18;
+    border-radius: 8px;
+    border: 1px dashed #f0a04a;
+  }
+  .custom-match-wrap .text-input {
+    background: #272724;
+  }
+
+  .sku-card.incomplete {
+    border-color: #8b3a2a;
+  }
+  .incomplete-flag {
+    display: none;
+    font-size: 12px;
+    color: #e07050;
+    font-weight: 600;
+    margin-top: 0.5rem;
+    padding: 7px 10px;
+    background: #2a1a16;
+    border-radius: 6px;
+    border: 1px solid #8b3a2a;
+  }
+  .sku-card.incomplete .incomplete-flag { display: block; }
+
+  .submit-wrap {
+    padding: 0 1.5rem 2rem;
+    max-width: 680px;
+    margin: 0 auto;
+  }
+  .submit-btn {
     width: 100%;
-    margin-top: 0.75rem;
-    padding: 12px;
-    font-size: 14px;
+    padding: 14px;
+    font-size: 16px;
     font-weight: 700;
     font-family: inherit;
-    border-radius: 8px;
+    border-radius: 10px;
     border: none;
     background: #f0a04a;
     color: #1a1208;
@@ -219,28 +250,7 @@
     transition: background 0.15s;
     letter-spacing: 0.01em;
   }
-  .confirm-btn:hover:not(:disabled) { background: #f5b060; }
-  .confirm-btn:disabled {
-    background: #272724;
-    color: #c8c7c0;
-    cursor: not-allowed;
-  }
-  .confirm-btn.hidden { display: none; }
-
-  .done-pill {
-    display: none;
-    align-items: center;
-    gap: 8px;
-    margin-top: 0.75rem;
-    padding: 10px 14px;
-    border-radius: 8px;
-    background: #1a2e23;
-    border: 1px solid #2d6e4e;
-    color: #3d9e6a;
-    font-size: 13px;
-    font-weight: 600;
-  }
-  .done-pill.visible { display: flex; }
+  .submit-btn:hover { background: #f5b060; }
 
   .summary-section {
     display: none;
@@ -311,7 +321,7 @@
 
 <div class="page-header">
   <div class="eyebrow">BWK — Ballard Warehouse Kitchen</div>
-  <h1>Quick item check-in &bull; 8 items &bull; about 5 minutes</h1>
+  <h1>Quick item check-in &bull; 7 items &bull; about 5 minutes</h1>
   <p>We purchase several items from Puratos and need to connect them to your inventory count sheet. For each item, tell us what you call it and pick the closest match. Takes about 5 minutes.</p>
 </div>
 
@@ -320,11 +330,15 @@
     <div class="progress-track">
       <div class="progress-fill" id="prog-fill"></div>
     </div>
-    <span class="progress-text" id="prog-text">0 of 8 done</span>
+    <span class="progress-text" id="prog-text">0 of 7 done</span>
   </div>
 </div>
 
 <div class="cards" id="cards"></div>
+
+<div class="submit-wrap">
+  <button class="submit-btn" onclick="handleSubmit()">Submit answers</button>
+</div>
 
 <div class="summary-section" id="summary">
   <div class="summary-header">
@@ -348,7 +362,6 @@ const skus = [
   {
     id: 'M4001640',
     title: 'Dark Chocolate Drops (NCEU)',
-    invoiceDesc: 'Dark Chocolate NCEU drops 15 kg / NCECU DROPS 15KG BAG EP INT',
     unit: '33 lb bag',
     freq: 'Every invoice Jan–May 2026',
     placeholder: 'e.g. "dark chocolate drops", "Puratos choc chips"',
@@ -362,7 +375,6 @@ const skus = [
   {
     id: 'M4001633',
     title: 'Venezuela Milk Chocolate Drops (44%)',
-    invoiceDesc: 'B ORIGIN LAIT VENEZUELA 44 DR',
     unit: '33 lb bag',
     freq: 'Feb 2026 only',
     placeholder: 'e.g. "Venezuela milk chocolate", "Puratos milk choc"',
@@ -375,7 +387,6 @@ const skus = [
   {
     id: 'M4008333',
     title: 'Dark Chocolate (SS 640, 25 lb bag)',
-    invoiceDesc: 'CH DK SS 640/06C Bag 25#',
     unit: '25 lb bag',
     freq: 'May 2026 only',
     placeholder: 'e.g. "dark chocolate shavings", "chocolate decor"',
@@ -388,7 +399,6 @@ const skus = [
   {
     id: 'M6102010',
     title: 'Flour — Summit Unbleached 50#',
-    invoiceDesc: 'FLOUR SUMMIT BR/UNBL 0506 50#',
     unit: '50 lb bag',
     freq: 'Every invoice Jan–May 2026',
     placeholder: 'e.g. "bread flour", "all-purpose", "Summit flour"',
@@ -402,10 +412,9 @@ const skus = [
   {
     id: 'M6102019',
     title: 'Flour — Rogers Whistler 50#',
-    invoiceDesc: 'FLOUR ROGERS WHISTLER 50#',
     unit: '50 lb bag',
     freq: 'Mar, Apr, May 2026',
-    placeholder: 'e.g. "whole wheat flour", "pastry flour" — different from Summit?',
+    placeholder: 'e.g. "whole wheat flour", "pastry flour"',
     candidates: [
       'GROC Flour',
       'GROC Flour Cake',
@@ -418,7 +427,6 @@ const skus = [
   {
     id: 'M6102059',
     title: 'Sugar — Cane Bakers Special 50#',
-    invoiceDesc: 'SUGAR CANE BAKERS SPECIAL 50#',
     unit: '50 lb bag',
     freq: 'Every invoice Jan–May 2026',
     placeholder: 'e.g. "granulated sugar", "bakers sugar", "cane sugar"',
@@ -430,73 +438,98 @@ const skus = [
   {
     id: 'M6102108',
     title: 'Coconut — Sweetened Flake 25#',
-    invoiceDesc: 'NUTS COCONUT SWEETENED FLAKE 25#',
     unit: '25 lb bag',
     freq: 'Every invoice Jan–May 2026',
     placeholder: 'e.g. "sweetened coconut", "shredded coconut flake"',
     candidates: []
   },
-  {
-    id: 'M4107211',
-    title: 'Dough Conditioner — Prima Donna 50#',
-    invoiceDesc: 'COND S500 GREEN A+ 50# (PRIMA DONNA)',
-    unit: '50 lb bag',
-    freq: 'Feb 2026 only',
-    placeholder: 'e.g. "dough conditioner", "Prima Donna", "bread improver"',
-    candidates: [
-      'DAIRY Milk Sweetened Condensed',
-    ]
-  },
 ];
 
 const state = {};
-skus.forEach(s => { state[s.id] = { nickname: '', match: null }; });
+skus.forEach(function(s) {
+  state[s.id] = { nickname: '', match: null, customMatch: '' };
+});
 
 function countDone() {
-  return skus.filter(s => state[s.id].nickname.trim() && state[s.id].match !== null).length;
+  return skus.filter(function(s) {
+    var st = state[s.id];
+    if (!st.nickname.trim()) return false;
+    if (st.match === null) return false;
+    if (st.match === 'none' && !st.customMatch.trim()) return false;
+    return true;
+  }).length;
 }
 
 function updateProgress() {
-  const n = countDone();
-  const pct = Math.round((n / skus.length) * 100);
+  var n = countDone();
+  var pct = Math.round((n / skus.length) * 100);
   document.getElementById('prog-fill').style.width = pct + '%';
   document.getElementById('prog-text').textContent = n + ' of ' + skus.length + ' done';
-  if (n === skus.length) showSummary();
 }
 
 function selectMatch(skuId, val) {
   state[skuId].match = val;
-  document.querySelectorAll('[data-group="' + skuId + '"]').forEach(el => {
+  document.querySelectorAll('[data-group="' + skuId + '"]').forEach(function(el) {
     el.classList.toggle('selected', el.dataset.val === val);
-    const radio = el.querySelector('input[type=radio]');
+    var radio = el.querySelector('input[type=radio]');
     if (radio) radio.checked = (el.dataset.val === val);
   });
-  tryEnableConfirm(skuId);
-}
-
-function tryEnableConfirm(skuId) {
-  const btn = document.getElementById('btn-' + skuId);
-  const st = state[skuId];
-  btn.disabled = !(st.nickname.trim() && st.match !== null);
-}
-
-function confirmCard(skuId) {
-  const st = state[skuId];
-  if (!st.nickname.trim() || st.match === null) return;
-  const card = document.getElementById('card-' + skuId);
-  card.classList.add('done');
-  document.getElementById('btn-' + skuId).classList.add('hidden');
-  document.getElementById('pill-' + skuId).classList.add('visible');
+  var customWrap = document.getElementById('custom-' + skuId);
+  if (val === 'none') {
+    customWrap.style.display = 'block';
+    customWrap.querySelector('input').focus();
+  } else {
+    customWrap.style.display = 'none';
+    state[skuId].customMatch = '';
+    customWrap.querySelector('input').value = '';
+  }
+  document.getElementById('card-' + skuId).classList.remove('incomplete');
   updateProgress();
 }
 
+function handleSubmit() {
+  var incomplete = skus.filter(function(s) {
+    var st = state[s.id];
+    return !st.nickname.trim() || st.match === null || (st.match === 'none' && !st.customMatch.trim());
+  });
+  skus.forEach(function(s) {
+    var card = document.getElementById('card-' + s.id);
+    var flag = document.getElementById('flag-' + s.id);
+    var missing = [];
+    var st = state[s.id];
+    if (!st.nickname.trim()) missing.push('a name');
+    if (st.match === null) missing.push('a count sheet selection');
+    if (st.match === 'none' && !st.customMatch.trim()) missing.push('the item name in the text box below');
+    if (missing.length) {
+      card.classList.add('incomplete');
+      flag.textContent = 'Still needs: ' + missing.join(' and ');
+    } else {
+      card.classList.remove('incomplete');
+      flag.textContent = '';
+    }
+  });
+  if (incomplete.length > 0) {
+    document.getElementById('card-' + incomplete[0].id).scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
+  skus.forEach(function(s) {
+    document.getElementById('card-' + s.id).classList.add('done');
+  });
+  showSummary();
+}
+
 function showSummary() {
-  const tbody = document.getElementById('summary-body');
-  tbody.innerHTML = skus.map(s => {
-    const st = state[s.id];
-    const matchText = st.match === 'none'
-      ? '<em style="color:#444441">Not on my count sheet</em>'
-      : st.match;
+  var tbody = document.getElementById('summary-body');
+  tbody.innerHTML = skus.map(function(s) {
+    var st = state[s.id];
+    var matchText;
+    if (st.match === 'none') {
+      matchText = st.customMatch
+        ? '<em style="color:#f0a04a">' + st.customMatch + ' (not on count sheet)</em>'
+        : '<em style="color:#888780">Not on count sheet</em>';
+    } else {
+      matchText = st.match;
+    }
     return '<tr><td>' + s.title + '</td><td><strong>' + (st.nickname || '—') + '</strong><div class="match-name">' + matchText + '</div></td></tr>';
   }).join('');
   document.getElementById('summary').classList.add('visible');
@@ -504,56 +537,67 @@ function showSummary() {
 }
 
 function copyResults() {
-  const lines = ['Puratos Item\tWhat GM Calls It\tR365 Count Item'];
-  skus.forEach(s => {
-    const st = state[s.id];
-    const match = st.match === 'none' ? 'Not on count sheet' : (st.match || '');
+  var lines = ['Puratos Item\tWhat GM Calls It\tR365 Count Item'];
+  skus.forEach(function(s) {
+    var st = state[s.id];
+    var match;
+    if (st.match === 'none') {
+      match = st.customMatch ? st.customMatch + ' (not on count sheet)' : 'Not on count sheet';
+    } else {
+      match = st.match || '';
+    }
     lines.push([s.title, st.nickname, match].join('\t'));
   });
-  navigator.clipboard.writeText(lines.join('\n')).then(() => {
-    const btn = document.getElementById('copy-btn');
+  navigator.clipboard.writeText(lines.join('\n')).then(function() {
+    var btn = document.getElementById('copy-btn');
     btn.textContent = '✓ Copied!';
-    setTimeout(() => { btn.textContent = '📋 Copy results to send'; }, 2500);
+    setTimeout(function() { btn.textContent = '📋 Copy results to send'; }, 2500);
   });
 }
 
 function buildCards() {
-  const container = document.getElementById('cards');
-  container.innerHTML = skus.map(s => {
-    const optionsHTML = s.candidates.map(c =>
-      '<label class="radio-option" data-group="' + s.id + '" data-val="' + c + '" onclick="selectMatch(\'' + s.id + '\',\'' + c.replace(/'/g, "\\'") + '\')">' +
-      '<input type="radio" name="match-' + s.id + '" value="' + c + '"> ' + c + '</label>'
-    ).join('');
+  var container = document.getElementById('cards');
+  container.innerHTML = skus.map(function(s) {
+    var optionsHTML = s.candidates.map(function(c) {
+      var safeC = c.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+      return '<label class="radio-option" data-group="' + s.id + '" data-val="' + c + '" onclick="selectMatch(\'' + s.id + '\',\'' + safeC + '\')">' +
+             '<input type="radio" name="match-' + s.id + '" value="' + c + '"> ' + c + '</label>';
+    }).join('');
 
-    return '<div class="sku-card" id="card-' + s.id + '">' +
-      '<div class="card-header">' +
-        '<span class="unit-badge">' + s.unit + '</span>' +
-        '<div class="card-title-group">' +
-          '<div class="card-title">' + s.title + '</div>' +
-          '<div class="card-sub">' + s.freq + '</div>' +
-        '</div>' +
-        '<span class="done-check">✓</span>' +
-      '</div>' +
-      '<div class="card-body">' +
-        '<div class="field-group">' +
-          '<label class="field-label" for="nick-' + s.id + '">What do you call this?</label>' +
-          '<input class="text-input" type="text" id="nick-' + s.id + '" placeholder="' + s.placeholder + '" ' +
-            'oninput="state[\'' + s.id + '\'].nickname=this.value; tryEnableConfirm(\'' + s.id + '\')">' +
-          '<div class="hint">Just type what your team calls it in the kitchen</div>' +
-        '</div>' +
-        '<div class="field-group">' +
-          '<span class="field-label">Which item do you count this as on your sheet?</span>' +
-          '<div class="radio-list">' +
-            optionsHTML +
-            '<label class="radio-none" data-group="' + s.id + '" data-val="none" onclick="selectMatch(\'' + s.id + '\',\'none\')">' +
-              '<input type="radio" name="match-' + s.id + '" value="none"> It\'s not on my count sheet' +
-            '</label>' +
-          '</div>' +
-        '</div>' +
-        '<button class="confirm-btn" id="btn-' + s.id + '" disabled onclick="confirmCard(\'' + s.id + '\')">Confirm this item ✓</button>' +
-        '<div class="done-pill" id="pill-' + s.id + '">✓ Got it — moving on</div>' +
-      '</div>' +
-    '</div>';
+    return [
+      '<div class="sku-card" id="card-' + s.id + '">',
+        '<div class="card-header">',
+          '<span class="unit-badge">' + s.unit + '</span>',
+          '<div class="card-title-group">',
+            '<div class="card-title">' + s.title + '</div>',
+            '<div class="card-sub">' + s.freq + '</div>',
+          '</div>',
+          '<span class="done-check">&#10003;</span>',
+        '</div>',
+        '<div class="card-body">',
+          '<div class="field-group">',
+            '<label class="field-label" for="nick-' + s.id + '">What do you call this?</label>',
+            '<input class="text-input" type="text" id="nick-' + s.id + '" placeholder="' + s.placeholder + '" oninput="state[\'' + s.id + '\'].nickname=this.value; updateProgress()">',
+            '<div class="hint">Just type what your team calls it in the kitchen</div>',
+          '</div>',
+          '<div class="field-group">',
+            '<span class="field-label">Which item do you count this as on your sheet?</span>',
+            '<div class="radio-list">',
+              optionsHTML,
+              '<label class="radio-none" data-group="' + s.id + '" data-val="none" onclick="selectMatch(\'' + s.id + '\',\'none\')">',
+                '<input type="radio" name="match-' + s.id + '" value="none"> Not on my count sheet',
+              '</label>',
+            '</div>',
+            '<div class="custom-match-wrap" id="custom-' + s.id + '" style="display:none; margin-top:8px;">',
+              '<input class="text-input" type="text" placeholder="What do you call it on your sheet?" ',
+                'oninput="state[\'' + s.id + '\'].customMatch=this.value; updateProgress()">',
+              '<div class="hint">Type the name exactly as it appears on your count sheet</div>',
+            '</div>',
+          '</div>',
+          '<div class="incomplete-flag" id="flag-' + s.id + '"></div>',
+        '</div>',
+      '</div>'
+    ].join('');
   }).join('');
 }
 
