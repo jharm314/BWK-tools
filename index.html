@@ -1,0 +1,330 @@
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font-sans); }
+
+.header {
+  padding: 1.25rem 0 0.5rem;
+  border-bottom: 0.5px solid var(--color-border-tertiary);
+  margin-bottom: 1.5rem;
+}
+.header-top { display: flex; align-items: center; gap: 10px; margin-bottom: 0.25rem; }
+.badge { font-size: 11px; font-weight: 500; padding: 3px 8px; border-radius: 20px; background: var(--color-background-warning); color: var(--color-text-warning); }
+.header h1 { font-size: 20px; font-weight: 500; color: var(--color-text-primary); }
+.header p { font-size: 14px; color: var(--color-text-secondary); margin-top: 4px; line-height: 1.5; }
+
+.progress-bar-wrap { margin: 1rem 0 0.5rem; display: flex; align-items: center; gap: 10px; }
+.progress-track { flex: 1; height: 4px; background: var(--color-background-secondary); border-radius: 2px; }
+.progress-fill { height: 4px; background: var(--color-text-info); border-radius: 2px; transition: width 0.3s; }
+.progress-label { font-size: 12px; color: var(--color-text-secondary); min-width: 50px; text-align: right; }
+
+.sku-card {
+  background: var(--color-background-primary);
+  border: 0.5px solid var(--color-border-tertiary);
+  border-radius: var(--border-radius-lg);
+  padding: 1rem 1.25rem;
+  margin-bottom: 1rem;
+}
+.sku-card.done { border-color: var(--color-border-success); background: var(--color-background-success); }
+.sku-card.done .sku-top { opacity: 0.7; }
+
+.sku-top { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 0.75rem; }
+.sku-number { font-size: 11px; font-weight: 500; color: var(--color-text-secondary); background: var(--color-background-secondary); border-radius: 4px; padding: 2px 7px; white-space: nowrap; margin-top: 2px; }
+.sku-info { flex: 1; }
+.sku-desc { font-size: 15px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 2px; }
+.sku-meta { font-size: 12px; color: var(--color-text-secondary); }
+.sku-status-icon { font-size: 20px; color: var(--color-text-success); margin-left: auto; }
+
+.section-label { font-size: 12px; font-weight: 500; color: var(--color-text-secondary); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px; }
+
+.step1-area { margin-bottom: 1rem; }
+.friendly-input { width: 100%; padding: 8px 10px; font-size: 14px; border-radius: var(--border-radius-md); border: 0.5px solid var(--color-border-secondary); background: var(--color-background-secondary); color: var(--color-text-primary); }
+.friendly-input:focus { outline: none; border-color: var(--color-border-info); }
+.hint-text { font-size: 12px; color: var(--color-text-secondary); margin-top: 4px; }
+
+.step2-area { margin-bottom: 1rem; }
+.match-options { display: flex; flex-direction: column; gap: 6px; }
+.match-option { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: var(--border-radius-md); border: 0.5px solid var(--color-border-tertiary); background: var(--color-background-secondary); cursor: pointer; font-size: 13px; color: var(--color-text-primary); transition: border-color 0.15s; }
+.match-option:hover { border-color: var(--color-border-secondary); }
+.match-option.selected { border-color: var(--color-border-info); background: var(--color-background-info); color: var(--color-text-info); }
+.match-option input[type=radio] { accent-color: var(--color-text-info); }
+.match-none { font-size: 12px; color: var(--color-text-secondary); padding: 4px 0; cursor: pointer; display: flex; align-items: center; gap: 6px; }
+.match-none input[type=radio] { accent-color: var(--color-text-secondary); }
+
+.confirm-btn { width: 100%; padding: 9px; font-size: 14px; font-weight: 500; border-radius: var(--border-radius-md); border: 0.5px solid var(--color-border-secondary); background: var(--color-background-secondary); color: var(--color-text-primary); cursor: pointer; margin-top: 0.5rem; }
+.confirm-btn:hover { background: var(--color-background-tertiary); }
+.confirm-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.done-label { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--color-text-success); margin-top: 0.5rem; }
+
+.summary-section { margin-top: 1.5rem; padding: 1rem 1.25rem; background: var(--color-background-secondary); border-radius: var(--border-radius-lg); display: none; }
+.summary-section h2 { font-size: 16px; font-weight: 500; margin-bottom: 1rem; }
+.summary-row { display: flex; gap: 8px; margin-bottom: 6px; font-size: 13px; border-bottom: 0.5px solid var(--color-border-tertiary); padding-bottom: 6px; }
+.summary-sku { color: var(--color-text-secondary); min-width: 160px; }
+.summary-name { font-weight: 500; }
+.summary-match { color: var(--color-text-secondary); font-size: 12px; margin-top: 2px; }
+.copy-btn { margin-top: 1rem; padding: 8px 16px; font-size: 13px; border-radius: var(--border-radius-md); border: 0.5px solid var(--color-border-secondary); background: var(--color-background-primary); cursor: pointer; }
+.copy-btn:hover { background: var(--color-background-secondary); }
+</style>
+
+<div class="header">
+  <div class="header-top">
+    <span class="badge">BWK — Puratos Items</span>
+  </div>
+  <h1>Quick item check-in — 8 items, 5 minutes</h1>
+  <p>We buy several items from Puratos and need to connect them to your inventory list. For each item below, tell us what you call it, then pick the closest match from your count sheet. Takes about 5 minutes.</p>
+  <div class="progress-bar-wrap">
+    <div class="progress-track"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+    <span class="progress-label" id="prog-label">0 of 8</span>
+  </div>
+</div>
+
+<div id="cards-container"></div>
+
+<div class="summary-section" id="summary-section">
+  <h2><i class="ti ti-circle-check" aria-hidden="true" style="font-size:18px; vertical-align:-2px; margin-right:6px; color: var(--color-text-success);"></i>All done — here's what you told us</h2>
+  <div id="summary-rows"></div>
+  <button class="copy-btn" onclick="copyResults()"><i class="ti ti-copy" aria-hidden="true" style="font-size:14px; vertical-align:-1px; margin-right:4px;"></i>Copy results</button>
+</div>
+
+<script>
+const skus = [
+  {
+    id: 'M4001640',
+    vendorDesc: 'Dark Chocolate NCEU drops 15 kg / NCECU DROPS 15KG BAG EP INT',
+    unit: '33 lb bag',
+    invoiceAppearances: 'Every invoice Jan–May 2026',
+    hint: 'e.g. "dark chocolate drops", "Puratos chocolate chips"',
+    candidates: [
+      'GROC Chocolate Bake Stable Dark',
+      'GROC Chocolate Chips Semi Sweet',
+      'GROC Chocolate Wafer Unsweet',
+      'GROC Chocolate Chunk Callebaut',
+    ]
+  },
+  {
+    id: 'M4001633',
+    vendorDesc: 'B ORIGIN LAIT VENEZUELA 44 DR',
+    unit: '33 lb bag',
+    invoiceAppearances: 'Feb 2026 only',
+    hint: 'e.g. "Venezuela milk chocolate", "Puratos milk choc drops"',
+    candidates: [
+      'GROC Chocolate Bake Stable Dark',
+      'GROC Chocolate Chunk Callebaut',
+      'GROC Chocolate White',
+    ]
+  },
+  {
+    id: 'M4008333',
+    vendorDesc: 'CH DK SS 640/06C Bag 25#',
+    unit: '25 lb bag',
+    invoiceAppearances: 'May 2026 only',
+    hint: 'e.g. "dark chocolate shavings", "chocolate decor pieces"',
+    candidates: [
+      'GROC Chocolate Bake Stable Dark',
+      'GROC Chocolate Chips Semi Sweet',
+      'GROC Chocolate Wafer Unsweet',
+    ]
+  },
+  {
+    id: 'M6102010',
+    vendorDesc: 'FLOUR SUMMIT BR/UNBL 0506 50#',
+    unit: '50 lb bag',
+    invoiceAppearances: 'Every invoice Jan–May 2026',
+    hint: 'e.g. "bread flour", "all-purpose flour", "unbleached flour"',
+    candidates: [
+      'GROC Flour',
+      'GROC Flour Cake',
+      'GROC Flour Extra Fancy Durum',
+      'GROC Flour Rye',
+    ]
+  },
+  {
+    id: 'M6102019',
+    vendorDesc: 'FLOUR ROGERS WHISTLER 50#',
+    unit: '50 lb bag',
+    invoiceAppearances: 'Mar, Apr, May 2026',
+    hint: 'e.g. "whole wheat flour", "pastry flour" — different from Summit?',
+    candidates: [
+      'GROC Flour',
+      'GROC Flour Cake',
+      'GROC Flour Extra Fancy Durum',
+      'GROC Flour Rye',
+      'GROC Flour Almond Meal',
+      'GROC Flour Rice Sweet',
+    ]
+  },
+  {
+    id: 'M6102059',
+    vendorDesc: 'SUGAR CANE BAKERS SPECIAL 50#',
+    unit: '50 lb bag',
+    invoiceAppearances: 'Every invoice Jan–May 2026',
+    hint: 'e.g. "granulated sugar", "bakers sugar", "cane sugar"',
+    candidates: [
+      'GROC Sugar Cane',
+      'GROC Sugar Superfine',
+    ]
+  },
+  {
+    id: 'M6102108',
+    vendorDesc: 'NUTS COCONUT SWEETENED FLAKE 25#',
+    unit: '25 lb bag',
+    invoiceAppearances: 'Every invoice Jan–May 2026',
+    hint: 'e.g. "sweetened coconut flake", "shredded coconut"',
+    candidates: []
+  },
+  {
+    id: 'M4107211',
+    vendorDesc: 'COND S500 GREEN A+ 50# (PRIMA DONNA)',
+    unit: '50 lb bag',
+    invoiceAppearances: 'Feb 2026 only',
+    hint: 'e.g. "dough conditioner", "Prima Donna", "bread improver"',
+    candidates: [
+      'DAIRY Milk Sweetened Condensed',
+    ]
+  },
+];
+
+const state = {};
+skus.forEach(s => { state[s.id] = { nickname: '', match: null }; });
+
+function getCompleted() {
+  return skus.filter(s => {
+    const st = state[s.id];
+    return st.nickname.trim().length > 0 && st.match !== null;
+  }).length;
+}
+
+function updateProgress() {
+  const n = getCompleted();
+  const pct = Math.round((n / skus.length) * 100);
+  document.getElementById('prog-fill').style.width = pct + '%';
+  document.getElementById('prog-label').textContent = n + ' of ' + skus.length;
+  if (n === skus.length) {
+    document.getElementById('summary-section').style.display = 'block';
+    renderSummary();
+  }
+}
+
+function renderSummary() {
+  const rows = skus.map(s => {
+    const st = state[s.id];
+    return `<div class="summary-row">
+      <div>
+        <div class="summary-sku">${s.vendorDesc.split('/')[0].trim()}</div>
+      </div>
+      <div>
+        <div class="summary-name">${st.nickname || '—'}</div>
+        <div class="summary-match">${st.match === 'none' ? 'Not on my count sheet' : (st.match || '—')}</div>
+      </div>
+    </div>`;
+  }).join('');
+  document.getElementById('summary-rows').innerHTML = rows;
+}
+
+function copyResults() {
+  const lines = skus.map(s => {
+    const st = state[s.id];
+    return `${s.vendorDesc.split('/')[0].trim()} | ${st.nickname} | ${st.match === 'none' ? 'Not on count sheet' : st.match}`;
+  });
+  const text = 'Puratos SKU | What GM calls it | R365 Count Item\n' + lines.join('\n');
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.querySelector('.copy-btn');
+    btn.textContent = 'Copied!';
+    setTimeout(() => { btn.innerHTML = '<i class="ti ti-copy" aria-hidden="true" style="font-size:14px; vertical-align:-1px; margin-right:4px;"></i>Copy results'; }, 2000);
+  });
+}
+
+function checkDone(skuId) {
+  const card = document.getElementById('card-' + skuId);
+  const st = state[skuId];
+  if (st.nickname.trim() && st.match !== null) {
+    card.classList.add('done');
+    card.querySelector('.confirm-btn').style.display = 'none';
+    const existing = card.querySelector('.done-label');
+    if (!existing) {
+      const dl = document.createElement('div');
+      dl.className = 'done-label';
+      dl.innerHTML = '<i class="ti ti-circle-check" aria-hidden="true"></i> Got it — thanks!';
+      card.querySelector('.step2-area').appendChild(dl);
+    }
+  }
+  updateProgress();
+}
+
+function renderCards() {
+  const container = document.getElementById('cards-container');
+  container.innerHTML = skus.map(s => {
+    const hasMatches = s.candidates.length > 0;
+    const matchHTML = hasMatches
+      ? s.candidates.map(c => `
+          <label class="match-option" id="lbl-${s.id}-${c.replace(/\s/g,'_')}">
+            <input type="radio" name="match-${s.id}" value="${c}" onchange="selectMatch('${s.id}', '${c}', this)">
+            ${c}
+          </label>`).join('')
+      : '';
+
+    return `
+    <div class="sku-card" id="card-${s.id}">
+      <div class="sku-top">
+        <span class="sku-number">${s.unit}</span>
+        <div class="sku-info">
+          <div class="sku-desc">${s.vendorDesc.split('/')[0].trim()}</div>
+          <div class="sku-meta">${s.invoiceAppearances}</div>
+        </div>
+        <i class="ti ti-circle-check sku-status-icon" aria-hidden="true" style="display:none;" id="icon-${s.id}"></i>
+      </div>
+
+      <div class="step1-area">
+        <div class="section-label">What do you call this?</div>
+        <input class="friendly-input" type="text" placeholder="${s.hint}" id="nick-${s.id}"
+          oninput="state['${s.id}'].nickname = this.value; checkDone('${s.id}');">
+      </div>
+
+      <div class="step2-area">
+        <div class="section-label">Which item do you count this as?</div>
+        <div class="match-options">
+          ${matchHTML}
+          <label class="match-none">
+            <input type="radio" name="match-${s.id}" value="none" onchange="selectMatch('${s.id}', 'none', this)">
+            It's not on my count sheet
+          </label>
+        </div>
+      </div>
+
+      <button class="confirm-btn" id="btn-${s.id}" onclick="confirmCard('${s.id}')" disabled>Confirm this item</button>
+    </div>`;
+  }).join('');
+}
+
+function selectMatch(skuId, val, radio) {
+  state[skuId].match = val;
+  document.querySelectorAll(`[name=match-${skuId}]`).forEach(r => {
+    const lbl = r.parentElement;
+    if (r.value === val && val !== 'none') lbl.classList.add('selected');
+    else lbl.classList.remove('selected');
+  });
+  const btn = document.getElementById('btn-' + skuId);
+  if (state[skuId].nickname.trim()) btn.disabled = false;
+}
+
+function confirmCard(skuId) {
+  const st = state[skuId];
+  if (!st.nickname.trim()) return;
+  if (st.match === null) return;
+  checkDone(skuId);
+  const icon = document.getElementById('icon-' + skuId);
+  icon.style.display = 'block';
+}
+
+document.getElementById('cards-container').addEventListener('input', e => {
+  if (e.target.tagName === 'INPUT' && e.target.type === 'text') {
+    const skuId = e.target.id.replace('nick-','');
+    if (state[skuId].match !== null) {
+      document.getElementById('btn-' + skuId).disabled = false;
+    }
+  }
+});
+
+renderCards();
+</script>
