@@ -1,100 +1,357 @@
-
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BWK — Puratos Item Check-In</title>
 <style>
-* { box-sizing: border-box; margin: 0; padding: 0; }
-body { font-family: var(--font-sans); }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-.header {
-  padding: 1.25rem 0 0.5rem;
-  border-bottom: 0.5px solid var(--color-border-tertiary);
-  margin-bottom: 1.5rem;
-}
-.header-top { display: flex; align-items: center; gap: 10px; margin-bottom: 0.25rem; }
-.badge { font-size: 11px; font-weight: 500; padding: 3px 8px; border-radius: 20px; background: var(--color-background-warning); color: var(--color-text-warning); }
-.header h1 { font-size: 20px; font-weight: 500; color: var(--color-text-primary); }
-.header p { font-size: 14px; color: var(--color-text-secondary); margin-top: 4px; line-height: 1.5; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: #141413;
+    color: #e8e7e2;
+    min-height: 100vh;
+    padding: 0 0 4rem;
+  }
 
-.progress-bar-wrap { margin: 1rem 0 0.5rem; display: flex; align-items: center; gap: 10px; }
-.progress-track { flex: 1; height: 4px; background: var(--color-background-secondary); border-radius: 2px; }
-.progress-fill { height: 4px; background: var(--color-text-info); border-radius: 2px; transition: width 0.3s; }
-.progress-label { font-size: 12px; color: var(--color-text-secondary); min-width: 50px; text-align: right; }
+  .page-header {
+    background: #1e1e1c;
+    border-bottom: 1px solid #2e2e2b;
+    padding: 2rem 1.5rem 1.75rem;
+  }
+  .page-header .eyebrow {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #f0a04a;
+    margin-bottom: 0.5rem;
+  }
+  .page-header h1 {
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: #f0efe9;
+    margin-bottom: 0.6rem;
+  }
+  .page-header p {
+    font-size: 14px;
+    color: #c8c7c0;
+    line-height: 1.6;
+    max-width: 560px;
+  }
 
-.sku-card {
-  background: var(--color-background-primary);
-  border: 0.5px solid var(--color-border-tertiary);
-  border-radius: var(--border-radius-lg);
-  padding: 1rem 1.25rem;
-  margin-bottom: 1rem;
-}
-.sku-card.done { border-color: var(--color-border-success); background: var(--color-background-success); }
-.sku-card.done .sku-top { opacity: 0.7; }
+  .progress-wrap {
+    background: #1e1e1c;
+    padding: 0 1.5rem 1.5rem;
+  }
+  .progress-row { display: flex; align-items: center; gap: 12px; }
+  .progress-track {
+    flex: 1;
+    height: 5px;
+    background: #2e2e2b;
+    border-radius: 3px;
+  }
+  .progress-fill {
+    height: 5px;
+    background: #f0a04a;
+    border-radius: 3px;
+    width: 0%;
+    transition: width 0.4s ease;
+  }
+  .progress-text {
+    font-size: 12px;
+    color: #c8c7c0;
+    white-space: nowrap;
+  }
 
-.sku-top { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 0.75rem; }
-.sku-number { font-size: 11px; font-weight: 500; color: var(--color-text-secondary); background: var(--color-background-secondary); border-radius: 4px; padding: 2px 7px; white-space: nowrap; margin-top: 2px; }
-.sku-info { flex: 1; }
-.sku-desc { font-size: 15px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 2px; }
-.sku-meta { font-size: 12px; color: var(--color-text-secondary); }
-.sku-status-icon { font-size: 20px; color: var(--color-text-success); margin-left: auto; }
+  .cards {
+    padding: 1.5rem;
+    max-width: 680px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
 
-.section-label { font-size: 12px; font-weight: 500; color: var(--color-text-secondary); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px; }
+  .sku-card {
+    background: #1e1e1c;
+    border-radius: 12px;
+    border: 1px solid #2e2e2b;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .sku-card.done { border-color: #2d6e4e; }
 
-.step1-area { margin-bottom: 1rem; }
-.friendly-input { width: 100%; padding: 8px 10px; font-size: 14px; border-radius: var(--border-radius-md); border: 0.5px solid var(--color-border-secondary); background: var(--color-background-secondary); color: var(--color-text-primary); }
-.friendly-input:focus { outline: none; border-color: var(--color-border-info); }
-.hint-text { font-size: 12px; color: var(--color-text-secondary); margin-top: 4px; }
+  .card-header {
+    padding: 1rem 1.25rem 0.75rem;
+    border-bottom: 1px solid #272724;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .unit-badge {
+    font-size: 11px;
+    font-weight: 600;
+    color: #c8c7c0;
+    background: #272724;
+    border-radius: 5px;
+    padding: 3px 8px;
+    white-space: nowrap;
+    margin-top: 3px;
+    flex-shrink: 0;
+  }
+  .card-title-group { flex: 1; }
+  .card-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: #f0efe9;
+    line-height: 1.3;
+    margin-bottom: 2px;
+  }
+  .card-sub { font-size: 12px; color: #c8c7c0; }
+  .done-check {
+    font-size: 20px;
+    color: #3d9e6a;
+    display: none;
+    margin-left: auto;
+    line-height: 1;
+    margin-top: 2px;
+  }
+  .sku-card.done .done-check { display: block; }
 
-.step2-area { margin-bottom: 1rem; }
-.match-options { display: flex; flex-direction: column; gap: 6px; }
-.match-option { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: var(--border-radius-md); border: 0.5px solid var(--color-border-tertiary); background: var(--color-background-secondary); cursor: pointer; font-size: 13px; color: var(--color-text-primary); transition: border-color 0.15s; }
-.match-option:hover { border-color: var(--color-border-secondary); }
-.match-option.selected { border-color: var(--color-border-info); background: var(--color-background-info); color: var(--color-text-info); }
-.match-option input[type=radio] { accent-color: var(--color-text-info); }
-.match-none { font-size: 12px; color: var(--color-text-secondary); padding: 4px 0; cursor: pointer; display: flex; align-items: center; gap: 6px; }
-.match-none input[type=radio] { accent-color: var(--color-text-secondary); }
+  .card-body { padding: 1rem 1.25rem; }
 
-.confirm-btn { width: 100%; padding: 9px; font-size: 14px; font-weight: 500; border-radius: var(--border-radius-md); border: 0.5px solid var(--color-border-secondary); background: var(--color-background-secondary); color: var(--color-text-primary); cursor: pointer; margin-top: 0.5rem; }
-.confirm-btn:hover { background: var(--color-background-tertiary); }
-.confirm-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .field-group { margin-bottom: 1.1rem; }
+  .field-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: #c8c7c0;
+    margin-bottom: 6px;
+    display: block;
+  }
 
-.done-label { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--color-text-success); margin-top: 0.5rem; }
+  .text-input {
+    width: 100%;
+    padding: 10px 12px;
+    font-size: 14px;
+    border-radius: 8px;
+    border: 1px solid #2e2e2b;
+    background: #272724;
+    color: #e8e7e2;
+    font-family: inherit;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .text-input:focus {
+    outline: none;
+    border-color: #f0a04a;
+    background: #2e2e2b;
+  }
+  .text-input::placeholder { color: #444441; }
 
-.summary-section { margin-top: 1.5rem; padding: 1rem 1.25rem; background: var(--color-background-secondary); border-radius: var(--border-radius-lg); display: none; }
-.summary-section h2 { font-size: 16px; font-weight: 500; margin-bottom: 1rem; }
-.summary-row { display: flex; gap: 8px; margin-bottom: 6px; font-size: 13px; border-bottom: 0.5px solid var(--color-border-tertiary); padding-bottom: 6px; }
-.summary-sku { color: var(--color-text-secondary); min-width: 160px; }
-.summary-name { font-weight: 500; }
-.summary-match { color: var(--color-text-secondary); font-size: 12px; margin-top: 2px; }
-.copy-btn { margin-top: 1rem; padding: 8px 16px; font-size: 13px; border-radius: var(--border-radius-md); border: 0.5px solid var(--color-border-secondary); background: var(--color-background-primary); cursor: pointer; }
-.copy-btn:hover { background: var(--color-background-secondary); }
+  .hint { font-size: 12px; color: #c8c7c0; margin-top: 4px; }
+
+  .radio-list { display: flex; flex-direction: column; gap: 6px; }
+
+  .radio-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid #2e2e2b;
+    background: #272724;
+    cursor: pointer;
+    font-size: 14px;
+    color: #c8c7c0;
+    transition: border-color 0.15s, background 0.15s, color 0.15s;
+    user-select: none;
+  }
+  .radio-option:hover { border-color: #444441; background: #2e2e2b; color: #e8e7e2; }
+  .radio-option.selected {
+    border-color: #f0a04a;
+    background: #2c2318;
+    color: #f0efe9;
+  }
+  .radio-option input[type=radio] {
+    width: 16px; height: 16px;
+    accent-color: #f0a04a;
+    flex-shrink: 0;
+  }
+
+  .radio-none {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px dashed #2e2e2b;
+    background: transparent;
+    cursor: pointer;
+    font-size: 13px;
+    color: #c8c7c0;
+    transition: border-color 0.15s, color 0.15s;
+    user-select: none;
+  }
+  .radio-none:hover { border-color: #888780; color: #f0efe9; }
+  .radio-none.selected { border-color: #888780; color: #f0efe9; }
+  .radio-none input[type=radio] {
+    width: 15px; height: 15px;
+    accent-color: #888780;
+    flex-shrink: 0;
+  }
+
+  .confirm-btn {
+    width: 100%;
+    margin-top: 0.75rem;
+    padding: 12px;
+    font-size: 14px;
+    font-weight: 700;
+    font-family: inherit;
+    border-radius: 8px;
+    border: none;
+    background: #f0a04a;
+    color: #1a1208;
+    cursor: pointer;
+    transition: background 0.15s;
+    letter-spacing: 0.01em;
+  }
+  .confirm-btn:hover:not(:disabled) { background: #f5b060; }
+  .confirm-btn:disabled {
+    background: #272724;
+    color: #c8c7c0;
+    cursor: not-allowed;
+  }
+  .confirm-btn.hidden { display: none; }
+
+  .done-pill {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    margin-top: 0.75rem;
+    padding: 10px 14px;
+    border-radius: 8px;
+    background: #1a2e23;
+    border: 1px solid #2d6e4e;
+    color: #3d9e6a;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .done-pill.visible { display: flex; }
+
+  .summary-section {
+    display: none;
+    background: #1e1e1c;
+    border-radius: 12px;
+    border: 1px solid #2d6e4e;
+    padding: 1.5rem;
+    margin: 0 1.5rem;
+    max-width: 680px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .summary-section.visible { display: block; }
+  .summary-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 1.25rem;
+  }
+  .summary-header h2 { font-size: 17px; font-weight: 600; color: #f0efe9; }
+  .summary-check { font-size: 24px; }
+
+  .summary-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .summary-table th {
+    text-align: left;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #c8c7c0;
+    padding: 0 0 8px;
+    border-bottom: 1px solid #2e2e2b;
+  }
+  .summary-table td {
+    padding: 9px 0;
+    border-bottom: 1px solid #272724;
+    vertical-align: top;
+    color: #c8c7c0;
+  }
+  .summary-table td:first-child { padding-right: 12px; width: 38%; }
+  .summary-table td strong { color: #e8e7e2; font-weight: 600; }
+  .summary-table .match-name { color: #c8c7c0; font-size: 12px; margin-top: 2px; }
+
+  .copy-btn {
+    margin-top: 1.25rem;
+    padding: 10px 20px;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+    border-radius: 8px;
+    border: 1px solid #2e2e2b;
+    background: #272724;
+    color: #c8c7c0;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+  }
+  .copy-btn:hover { background: #2e2e2b; color: #e8e7e2; }
+
+  @media (max-width: 480px) {
+    .page-header { padding: 1.5rem 1rem 1.25rem; }
+    .progress-wrap { padding: 0 1rem 1.25rem; }
+    .cards { padding: 1rem; }
+    .summary-section { margin: 0 1rem; }
+  }
 </style>
+</head>
+<body>
 
-<div class="header">
-  <div class="header-top">
-    <span class="badge">BWK — Puratos Items</span>
-  </div>
-  <h1>Quick item check-in — 8 items, 5 minutes</h1>
-  <p>We buy several items from Puratos and need to connect them to your inventory list. For each item below, tell us what you call it, then pick the closest match from your count sheet. Takes about 5 minutes.</p>
-  <div class="progress-bar-wrap">
-    <div class="progress-track"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
-    <span class="progress-label" id="prog-label">0 of 8</span>
+<div class="page-header">
+  <div class="eyebrow">BWK — Ballard Warehouse Kitchen</div>
+  <h1>Quick item check-in &bull; 8 items &bull; about 5 minutes</h1>
+  <p>We purchase several items from Puratos and need to connect them to your inventory count sheet. For each item, tell us what you call it and pick the closest match. Takes about 5 minutes.</p>
+</div>
+
+<div class="progress-wrap">
+  <div class="progress-row">
+    <div class="progress-track">
+      <div class="progress-fill" id="prog-fill"></div>
+    </div>
+    <span class="progress-text" id="prog-text">0 of 8 done</span>
   </div>
 </div>
 
-<div id="cards-container"></div>
+<div class="cards" id="cards"></div>
 
-<div class="summary-section" id="summary-section">
-  <h2><i class="ti ti-circle-check" aria-hidden="true" style="font-size:18px; vertical-align:-2px; margin-right:6px; color: var(--color-text-success);"></i>All done — here's what you told us</h2>
-  <div id="summary-rows"></div>
-  <button class="copy-btn" onclick="copyResults()"><i class="ti ti-copy" aria-hidden="true" style="font-size:14px; vertical-align:-1px; margin-right:4px;"></i>Copy results</button>
+<div class="summary-section" id="summary">
+  <div class="summary-header">
+    <span class="summary-check">✅</span>
+    <h2>All done — here's what you told us</h2>
+  </div>
+  <table class="summary-table">
+    <thead>
+      <tr>
+        <th>Puratos item</th>
+        <th>Your name &amp; count match</th>
+      </tr>
+    </thead>
+    <tbody id="summary-body"></tbody>
+  </table>
+  <button class="copy-btn" id="copy-btn" onclick="copyResults()">📋 Copy results to send</button>
 </div>
 
 <script>
 const skus = [
   {
     id: 'M4001640',
-    vendorDesc: 'Dark Chocolate NCEU drops 15 kg / NCECU DROPS 15KG BAG EP INT',
+    title: 'Dark Chocolate Drops (NCEU)',
+    invoiceDesc: 'Dark Chocolate NCEU drops 15 kg / NCECU DROPS 15KG BAG EP INT',
     unit: '33 lb bag',
-    invoiceAppearances: 'Every invoice Jan–May 2026',
-    hint: 'e.g. "dark chocolate drops", "Puratos chocolate chips"',
+    freq: 'Every invoice Jan–May 2026',
+    placeholder: 'e.g. "dark chocolate drops", "Puratos choc chips"',
     candidates: [
       'GROC Chocolate Bake Stable Dark',
       'GROC Chocolate Chips Semi Sweet',
@@ -104,10 +361,11 @@ const skus = [
   },
   {
     id: 'M4001633',
-    vendorDesc: 'B ORIGIN LAIT VENEZUELA 44 DR',
+    title: 'Venezuela Milk Chocolate Drops (44%)',
+    invoiceDesc: 'B ORIGIN LAIT VENEZUELA 44 DR',
     unit: '33 lb bag',
-    invoiceAppearances: 'Feb 2026 only',
-    hint: 'e.g. "Venezuela milk chocolate", "Puratos milk choc drops"',
+    freq: 'Feb 2026 only',
+    placeholder: 'e.g. "Venezuela milk chocolate", "Puratos milk choc"',
     candidates: [
       'GROC Chocolate Bake Stable Dark',
       'GROC Chocolate Chunk Callebaut',
@@ -116,10 +374,11 @@ const skus = [
   },
   {
     id: 'M4008333',
-    vendorDesc: 'CH DK SS 640/06C Bag 25#',
+    title: 'Dark Chocolate (SS 640, 25 lb bag)',
+    invoiceDesc: 'CH DK SS 640/06C Bag 25#',
     unit: '25 lb bag',
-    invoiceAppearances: 'May 2026 only',
-    hint: 'e.g. "dark chocolate shavings", "chocolate decor pieces"',
+    freq: 'May 2026 only',
+    placeholder: 'e.g. "dark chocolate shavings", "chocolate decor"',
     candidates: [
       'GROC Chocolate Bake Stable Dark',
       'GROC Chocolate Chips Semi Sweet',
@@ -128,10 +387,11 @@ const skus = [
   },
   {
     id: 'M6102010',
-    vendorDesc: 'FLOUR SUMMIT BR/UNBL 0506 50#',
+    title: 'Flour — Summit Unbleached 50#',
+    invoiceDesc: 'FLOUR SUMMIT BR/UNBL 0506 50#',
     unit: '50 lb bag',
-    invoiceAppearances: 'Every invoice Jan–May 2026',
-    hint: 'e.g. "bread flour", "all-purpose flour", "unbleached flour"',
+    freq: 'Every invoice Jan–May 2026',
+    placeholder: 'e.g. "bread flour", "all-purpose", "Summit flour"',
     candidates: [
       'GROC Flour',
       'GROC Flour Cake',
@@ -141,10 +401,11 @@ const skus = [
   },
   {
     id: 'M6102019',
-    vendorDesc: 'FLOUR ROGERS WHISTLER 50#',
+    title: 'Flour — Rogers Whistler 50#',
+    invoiceDesc: 'FLOUR ROGERS WHISTLER 50#',
     unit: '50 lb bag',
-    invoiceAppearances: 'Mar, Apr, May 2026',
-    hint: 'e.g. "whole wheat flour", "pastry flour" — different from Summit?',
+    freq: 'Mar, Apr, May 2026',
+    placeholder: 'e.g. "whole wheat flour", "pastry flour" — different from Summit?',
     candidates: [
       'GROC Flour',
       'GROC Flour Cake',
@@ -156,10 +417,11 @@ const skus = [
   },
   {
     id: 'M6102059',
-    vendorDesc: 'SUGAR CANE BAKERS SPECIAL 50#',
+    title: 'Sugar — Cane Bakers Special 50#',
+    invoiceDesc: 'SUGAR CANE BAKERS SPECIAL 50#',
     unit: '50 lb bag',
-    invoiceAppearances: 'Every invoice Jan–May 2026',
-    hint: 'e.g. "granulated sugar", "bakers sugar", "cane sugar"',
+    freq: 'Every invoice Jan–May 2026',
+    placeholder: 'e.g. "granulated sugar", "bakers sugar", "cane sugar"',
     candidates: [
       'GROC Sugar Cane',
       'GROC Sugar Superfine',
@@ -167,18 +429,20 @@ const skus = [
   },
   {
     id: 'M6102108',
-    vendorDesc: 'NUTS COCONUT SWEETENED FLAKE 25#',
+    title: 'Coconut — Sweetened Flake 25#',
+    invoiceDesc: 'NUTS COCONUT SWEETENED FLAKE 25#',
     unit: '25 lb bag',
-    invoiceAppearances: 'Every invoice Jan–May 2026',
-    hint: 'e.g. "sweetened coconut flake", "shredded coconut"',
+    freq: 'Every invoice Jan–May 2026',
+    placeholder: 'e.g. "sweetened coconut", "shredded coconut flake"',
     candidates: []
   },
   {
     id: 'M4107211',
-    vendorDesc: 'COND S500 GREEN A+ 50# (PRIMA DONNA)',
+    title: 'Dough Conditioner — Prima Donna 50#',
+    invoiceDesc: 'COND S500 GREEN A+ 50# (PRIMA DONNA)',
     unit: '50 lb bag',
-    invoiceAppearances: 'Feb 2026 only',
-    hint: 'e.g. "dough conditioner", "Prima Donna", "bread improver"',
+    freq: 'Feb 2026 only',
+    placeholder: 'e.g. "dough conditioner", "Prima Donna", "bread improver"',
     candidates: [
       'DAIRY Milk Sweetened Condensed',
     ]
@@ -188,143 +452,112 @@ const skus = [
 const state = {};
 skus.forEach(s => { state[s.id] = { nickname: '', match: null }; });
 
-function getCompleted() {
-  return skus.filter(s => {
-    const st = state[s.id];
-    return st.nickname.trim().length > 0 && st.match !== null;
-  }).length;
+function countDone() {
+  return skus.filter(s => state[s.id].nickname.trim() && state[s.id].match !== null).length;
 }
 
 function updateProgress() {
-  const n = getCompleted();
+  const n = countDone();
   const pct = Math.round((n / skus.length) * 100);
   document.getElementById('prog-fill').style.width = pct + '%';
-  document.getElementById('prog-label').textContent = n + ' of ' + skus.length;
-  if (n === skus.length) {
-    document.getElementById('summary-section').style.display = 'block';
-    renderSummary();
-  }
+  document.getElementById('prog-text').textContent = n + ' of ' + skus.length + ' done';
+  if (n === skus.length) showSummary();
 }
 
-function renderSummary() {
-  const rows = skus.map(s => {
-    const st = state[s.id];
-    return `<div class="summary-row">
-      <div>
-        <div class="summary-sku">${s.vendorDesc.split('/')[0].trim()}</div>
-      </div>
-      <div>
-        <div class="summary-name">${st.nickname || '—'}</div>
-        <div class="summary-match">${st.match === 'none' ? 'Not on my count sheet' : (st.match || '—')}</div>
-      </div>
-    </div>`;
-  }).join('');
-  document.getElementById('summary-rows').innerHTML = rows;
-}
-
-function copyResults() {
-  const lines = skus.map(s => {
-    const st = state[s.id];
-    return `${s.vendorDesc.split('/')[0].trim()} | ${st.nickname} | ${st.match === 'none' ? 'Not on count sheet' : st.match}`;
-  });
-  const text = 'Puratos SKU | What GM calls it | R365 Count Item\n' + lines.join('\n');
-  navigator.clipboard.writeText(text).then(() => {
-    const btn = document.querySelector('.copy-btn');
-    btn.textContent = 'Copied!';
-    setTimeout(() => { btn.innerHTML = '<i class="ti ti-copy" aria-hidden="true" style="font-size:14px; vertical-align:-1px; margin-right:4px;"></i>Copy results'; }, 2000);
-  });
-}
-
-function checkDone(skuId) {
-  const card = document.getElementById('card-' + skuId);
-  const st = state[skuId];
-  if (st.nickname.trim() && st.match !== null) {
-    card.classList.add('done');
-    card.querySelector('.confirm-btn').style.display = 'none';
-    const existing = card.querySelector('.done-label');
-    if (!existing) {
-      const dl = document.createElement('div');
-      dl.className = 'done-label';
-      dl.innerHTML = '<i class="ti ti-circle-check" aria-hidden="true"></i> Got it — thanks!';
-      card.querySelector('.step2-area').appendChild(dl);
-    }
-  }
-  updateProgress();
-}
-
-function renderCards() {
-  const container = document.getElementById('cards-container');
-  container.innerHTML = skus.map(s => {
-    const hasMatches = s.candidates.length > 0;
-    const matchHTML = hasMatches
-      ? s.candidates.map(c => `
-          <label class="match-option" id="lbl-${s.id}-${c.replace(/\s/g,'_')}">
-            <input type="radio" name="match-${s.id}" value="${c}" onchange="selectMatch('${s.id}', '${c}', this)">
-            ${c}
-          </label>`).join('')
-      : '';
-
-    return `
-    <div class="sku-card" id="card-${s.id}">
-      <div class="sku-top">
-        <span class="sku-number">${s.unit}</span>
-        <div class="sku-info">
-          <div class="sku-desc">${s.vendorDesc.split('/')[0].trim()}</div>
-          <div class="sku-meta">${s.invoiceAppearances}</div>
-        </div>
-        <i class="ti ti-circle-check sku-status-icon" aria-hidden="true" style="display:none;" id="icon-${s.id}"></i>
-      </div>
-
-      <div class="step1-area">
-        <div class="section-label">What do you call this?</div>
-        <input class="friendly-input" type="text" placeholder="${s.hint}" id="nick-${s.id}"
-          oninput="state['${s.id}'].nickname = this.value; checkDone('${s.id}');">
-      </div>
-
-      <div class="step2-area">
-        <div class="section-label">Which item do you count this as?</div>
-        <div class="match-options">
-          ${matchHTML}
-          <label class="match-none">
-            <input type="radio" name="match-${s.id}" value="none" onchange="selectMatch('${s.id}', 'none', this)">
-            It's not on my count sheet
-          </label>
-        </div>
-      </div>
-
-      <button class="confirm-btn" id="btn-${s.id}" onclick="confirmCard('${s.id}')" disabled>Confirm this item</button>
-    </div>`;
-  }).join('');
-}
-
-function selectMatch(skuId, val, radio) {
+function selectMatch(skuId, val) {
   state[skuId].match = val;
-  document.querySelectorAll(`[name=match-${skuId}]`).forEach(r => {
-    const lbl = r.parentElement;
-    if (r.value === val && val !== 'none') lbl.classList.add('selected');
-    else lbl.classList.remove('selected');
+  document.querySelectorAll('[data-group="' + skuId + '"]').forEach(el => {
+    el.classList.toggle('selected', el.dataset.val === val);
+    const radio = el.querySelector('input[type=radio]');
+    if (radio) radio.checked = (el.dataset.val === val);
   });
+  tryEnableConfirm(skuId);
+}
+
+function tryEnableConfirm(skuId) {
   const btn = document.getElementById('btn-' + skuId);
-  if (state[skuId].nickname.trim()) btn.disabled = false;
+  const st = state[skuId];
+  btn.disabled = !(st.nickname.trim() && st.match !== null);
 }
 
 function confirmCard(skuId) {
   const st = state[skuId];
-  if (!st.nickname.trim()) return;
-  if (st.match === null) return;
-  checkDone(skuId);
-  const icon = document.getElementById('icon-' + skuId);
-  icon.style.display = 'block';
+  if (!st.nickname.trim() || st.match === null) return;
+  const card = document.getElementById('card-' + skuId);
+  card.classList.add('done');
+  document.getElementById('btn-' + skuId).classList.add('hidden');
+  document.getElementById('pill-' + skuId).classList.add('visible');
+  updateProgress();
 }
 
-document.getElementById('cards-container').addEventListener('input', e => {
-  if (e.target.tagName === 'INPUT' && e.target.type === 'text') {
-    const skuId = e.target.id.replace('nick-','');
-    if (state[skuId].match !== null) {
-      document.getElementById('btn-' + skuId).disabled = false;
-    }
-  }
-});
+function showSummary() {
+  const tbody = document.getElementById('summary-body');
+  tbody.innerHTML = skus.map(s => {
+    const st = state[s.id];
+    const matchText = st.match === 'none'
+      ? '<em style="color:#444441">Not on my count sheet</em>'
+      : st.match;
+    return '<tr><td>' + s.title + '</td><td><strong>' + (st.nickname || '—') + '</strong><div class="match-name">' + matchText + '</div></td></tr>';
+  }).join('');
+  document.getElementById('summary').classList.add('visible');
+  document.getElementById('summary').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
 
-renderCards();
+function copyResults() {
+  const lines = ['Puratos Item\tWhat GM Calls It\tR365 Count Item'];
+  skus.forEach(s => {
+    const st = state[s.id];
+    const match = st.match === 'none' ? 'Not on count sheet' : (st.match || '');
+    lines.push([s.title, st.nickname, match].join('\t'));
+  });
+  navigator.clipboard.writeText(lines.join('\n')).then(() => {
+    const btn = document.getElementById('copy-btn');
+    btn.textContent = '✓ Copied!';
+    setTimeout(() => { btn.textContent = '📋 Copy results to send'; }, 2500);
+  });
+}
+
+function buildCards() {
+  const container = document.getElementById('cards');
+  container.innerHTML = skus.map(s => {
+    const optionsHTML = s.candidates.map(c =>
+      '<label class="radio-option" data-group="' + s.id + '" data-val="' + c + '" onclick="selectMatch(\'' + s.id + '\',\'' + c.replace(/'/g, "\\'") + '\')">' +
+      '<input type="radio" name="match-' + s.id + '" value="' + c + '"> ' + c + '</label>'
+    ).join('');
+
+    return '<div class="sku-card" id="card-' + s.id + '">' +
+      '<div class="card-header">' +
+        '<span class="unit-badge">' + s.unit + '</span>' +
+        '<div class="card-title-group">' +
+          '<div class="card-title">' + s.title + '</div>' +
+          '<div class="card-sub">' + s.freq + '</div>' +
+        '</div>' +
+        '<span class="done-check">✓</span>' +
+      '</div>' +
+      '<div class="card-body">' +
+        '<div class="field-group">' +
+          '<label class="field-label" for="nick-' + s.id + '">What do you call this?</label>' +
+          '<input class="text-input" type="text" id="nick-' + s.id + '" placeholder="' + s.placeholder + '" ' +
+            'oninput="state[\'' + s.id + '\'].nickname=this.value; tryEnableConfirm(\'' + s.id + '\')">' +
+          '<div class="hint">Just type what your team calls it in the kitchen</div>' +
+        '</div>' +
+        '<div class="field-group">' +
+          '<span class="field-label">Which item do you count this as on your sheet?</span>' +
+          '<div class="radio-list">' +
+            optionsHTML +
+            '<label class="radio-none" data-group="' + s.id + '" data-val="none" onclick="selectMatch(\'' + s.id + '\',\'none\')">' +
+              '<input type="radio" name="match-' + s.id + '" value="none"> It\'s not on my count sheet' +
+            '</label>' +
+          '</div>' +
+        '</div>' +
+        '<button class="confirm-btn" id="btn-' + s.id + '" disabled onclick="confirmCard(\'' + s.id + '\')">Confirm this item ✓</button>' +
+        '<div class="done-pill" id="pill-' + s.id + '">✓ Got it — moving on</div>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+}
+
+buildCards();
 </script>
+</body>
+</html>
